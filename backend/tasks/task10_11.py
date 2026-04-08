@@ -6,7 +6,15 @@ import cv2
 import numpy as np
 import os
 import torch
+import warnings
 from PIL import Image
+
+warnings.filterwarnings(
+    "ignore",
+    message="CUDA is not available or torch_xla is imported. Disabling autocast.",
+    category=UserWarning,
+)
+
 from diffusers import StableVideoDiffusionPipeline
 
 

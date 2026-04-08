@@ -155,7 +155,7 @@ def main():
     print(" STARTING TASK 7.5 FUTURE PREDICTION ")
     print("================================================\n")
 
-    # 🔥 SAFE FRAME EXTRACTION
+    # SAFE FRAME EXTRACTION
     if last_frames and hasattr(last_frames[-1], "shape"):
         last_frame = last_frames[-1]
     else:
