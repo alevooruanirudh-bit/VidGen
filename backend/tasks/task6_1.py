@@ -3,6 +3,7 @@
 # ============================================================
 
 import numpy as np
+import os
 import torch
 import cv2
 import time
@@ -16,16 +17,49 @@ from transformers import BlipProcessor, BlipForConditionalGeneration
 # ------------------------------------------------------------
 def load_blip(device):
 
+    model_id = os.getenv("BLIP_MODEL_ID", "Salesforce/blip-image-captioning-base")
+
     print("[Task 6.1] Loading BLIP model...")
 
-    processor = BlipProcessor.from_pretrained(
-        "Salesforce/blip-image-captioning-base",
-        use_fast=True
-    )
+    processor_kwargs = {
+        "use_fast": True,
+        "local_files_only": True,
+    }
+    model_kwargs = {
+        "local_files_only": True,
+    }
 
-    model = BlipForConditionalGeneration.from_pretrained(
-        "Salesforce/blip-image-captioning-base"
-    )
+    try:
+        processor = BlipProcessor.from_pretrained(
+            model_id,
+            **processor_kwargs
+        )
+        model = BlipForConditionalGeneration.from_pretrained(
+            model_id,
+            **model_kwargs
+        )
+    except Exception as local_error:
+        print(f"[Task 6.1] Local cached BLIP load failed: {local_error}")
+        print("[Task 6.1] Falling back to Hugging Face download...")
+
+        processor_kwargs["local_files_only"] = False
+        model_kwargs["local_files_only"] = False
+
+        try:
+            processor = BlipProcessor.from_pretrained(
+                model_id,
+                **processor_kwargs
+            )
+            model = BlipForConditionalGeneration.from_pretrained(
+                model_id,
+                **model_kwargs
+            )
+        except Exception as remote_error:
+            raise RuntimeError(
+                f"Failed to load BLIP model '{model_id}'. "
+                "The backend could not find a local cached copy, and the "
+                "runtime could not reach Hugging Face to download it."
+            ) from remote_error
 
     model.to(device)
     model.eval()

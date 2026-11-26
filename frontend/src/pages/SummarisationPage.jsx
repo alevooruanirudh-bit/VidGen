@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
-import { getSession, setSession } from '../utils/storage';
+import { getSession, removeSession, setSession } from '../utils/storage';
 import { getAnalysisStatus } from '../services/api';
 
 export default function SummarisationPage() {
@@ -65,6 +65,13 @@ export default function SummarisationPage() {
 
         setTimeout(poll, 1200);
       } catch (err) {
+        if (err?.status === 404) {
+          removeSession();
+          setError('This analysis session expired after the backend restarted. Please upload the file again.');
+          setLoading(false);
+          return;
+        }
+
         setError(err?.message || 'Failed to check analysis status.');
         setLoading(false);
       }

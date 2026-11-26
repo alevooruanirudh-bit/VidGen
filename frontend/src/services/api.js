@@ -26,8 +26,20 @@ export async function analyzeFile(file) {
 export async function getAnalysisStatus(analysisId) {
   const res = await fetch(`${BASE_URL}/api/status/${analysisId}`);
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || "Failed to fetch analysis status.");
+    let payload = null;
+    let text = "";
+
+    try {
+      payload = await res.json();
+      text = payload?.detail || "";
+    } catch {
+      text = await res.text();
+    }
+
+    const error = new Error(text || "Failed to fetch analysis status.");
+    error.status = res.status;
+    error.detail = payload?.detail || text || null;
+    throw error;
   }
 
   return res.json();

@@ -216,6 +216,13 @@ export default function DashboardPage() {
 
           setTimeout(pollStatus, 1200);
         } catch (pollError) {
+          if (pollError?.status === 404) {
+            removeSession();
+            setError('The active analysis job expired after the backend restarted. Please upload the file again.');
+            setIsAnalyzing(false);
+            return;
+          }
+
           setError(pollError?.message || 'Status polling failed.');
           setIsAnalyzing(false);
         }
